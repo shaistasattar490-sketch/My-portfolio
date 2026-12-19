@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shaista Bibi | BSE-23-05 Portfolio</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', 'Segoe UI', sans-serif; }
+    html { scroll-behavior: smooth; }
+    body { background: #070214; color: #fff; overflow-x: hidden; }
+
+    canvas#bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -2; }
+
+    /* Ambient Glowing Blobs - Violet & Gold Theme */
+    .blob { position: fixed; border-radius: 50%; filter: blur(125px); opacity: 0.36; z-index: -1; pointer-events: none; animation: blobFloat 13s infinite alternate ease-in-out; }
+    .blob1 { width: 420px; height: 420px; background: #a855f7; top: -110px; left: -100px; }
+    .blob2 { width: 460px; height: 460px; background: #facc15; bottom: 8%; right: -130px; animation-delay: 4s; opacity: 0.24; }
+    .blob3 { width: 340px; height: 340px; background: #10b981; top: 42%; left: 28%; animation-delay: 2s; opacity: 0.22; }
+    @keyframes blobFloat {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(45px, -45px) scale(1.16); }
+    }
+
+    header { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 30px 20px; position: relative; }
+    .badge {
+      background: rgba(168, 85, 247, 0.14);
+      border: 1px solid rgba(250, 204, 21, 0.65);
+      padding: 8px 22px; border-radius: 30px; color: #facc15;
+      font-weight: 600; font-size: 0.85rem; letter-spacing: 1.2px;
+      margin-bottom: 22px;
+      box-shadow: 0 0 22px rgba(250, 204, 21, 0.28);
+      animation: pulseBadge 2.6s infinite;
+    }
+    @keyframes pulseBadge {
+      0%, 100% { box-shadow: 0 0 15px rgba(250, 204, 21, 0.25); transform: scale(1); }
+      50% { box-shadow: 0 0 32px rgba(168, 85, 247, 0.75); transform: scale(1.03); }
+    }
+
+    h1 {
+      font-size: clamp(2.6rem, 7vw, 4.7rem);
+      font-weight: 800;
+      background: linear-gradient(90deg, #facc15, #ff2e93, #a855f7, #10b981, #facc15);
+      background-size: 300% 300%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: gradientMove 6s ease infinite;
+      margin-bottom: 12px;
+      line-height: 1.15;
+    }
+    @keyframes gradientMove {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .typing-box {
+      font-size: clamp(1.05rem, 2.5vw, 1.45rem);
+      color: #d4c5f9;
+      height: 36px;
+      margin-bottom: 28px;
+      font-weight: 400;
+    }
+    .cursor { display: inline-block; width: 2px; background: #facc15; margin-left: 3px; animation: blink 0.8s infinite; }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    .hero-btns { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      text-decoration: none;
+      background: linear-gradient(90deg, #facc15, #f59e0b);
+      color: #070214; font-weight: 700;
+      padding: 12px 24px; border-radius: 12px;
+      transition: all 0.3s ease;
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.4);
+      font-size: 0.95rem;
+    }
+    .btn:hover { transform: translateY(-4px) scale(1.04); box-shadow: 0 0 30px rgba(250, 204, 21, 0.8); }
+    .btn.violet { background: linear-gradient(90deg, #a855f7, #6366f1); color: #fff; box-shadow: 0 0 18px rgba(168, 85, 247, 0.45); }
+    .btn.emerald { background: linear-gradient(90deg, #10b981, #059669); color: #fff; box-shadow: 0 0 18px rgba(16, 185, 129, 0.4); }
+
+    .scroll-down {
+      position: absolute; bottom: 25px; left: 50%; transform: translateX(-50%);
+      color: #facc15; font-size: 1.6rem; animation: bounce 1.8s infinite;
+      text-decoration: none;
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translate(-50%, 0); }
+      50% { transform: translate(-50%, 12px); }
+    }
+
+    .marquee-wrap {
+      overflow: hidden; white-space: nowrap;
+      background: rgba(168, 85, 247, 0.08);
+      border-top: 1px solid rgba(168, 85, 247, 0.3);
+      border-bottom: 1px solid rgba(250, 204, 21, 0.25);
+      padding: 14px 0;
+    }
+    .marquee { display: inline-block; animation: scrollLeft 23s linear infinite; }
+    .marquee span { margin: 0 22px; color: #e2d9f3; font-weight: 600; letter-spacing: 1px; }
+    .marquee span b { color: #facc15; margin-right: 6px; }
+    @keyframes scrollLeft { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 18px; padding: 50px 8%;
+    }
+    .stat-card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(168, 85, 247, 0.25);
+      border-radius: 16px; padding: 22px; text-align: center;
+      backdrop-filter: blur(10px);
+      transition: 0.3s;
+    }
+    .stat-card:hover { border-color: #facc15; transform: translateY(-5px); box-shadow: 0 0 25px rgba(250,204,21,0.15); }
+    .stat-num { font-size: 2.2rem; font-weight: 800; color: #facc15; }
+    .stat-label { color: #cbbde8; font-size: 0.9rem; margin-top: 4px; }
+
+    .section { padding: 70px 8%; position: relative; }
+    .section-title {
+      font-size: clamp(1.7rem, 4vw, 2.4rem);
+      text-align: center; margin-bottom: 45px;
+      background: linear-gradient(90deg, #facc15, #a855f7, #10b981);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      font-weight: 800;
+    }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 26px; }
+
+    .card {
+      position: relative;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      backdrop-filter: blur(14px);
+      border-radius: 20px;
+      padding: 24px;
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      display: flex; flex-direction: column; justify-content: space-between;
+      overflow: hidden;
+      opacity: 0; transform: translateY(35px);
+    }
+    .card.visible { opacity: 1; transform: translateY(0); }
+    .card:hover {
+      transform: translateY(-10px) scale(1.01);
+      border-color: #facc15;
+      box-shadow: 0 14px 40px rgba(168, 85, 247, 0.26);
+    }
+    .card h3 { color: #fff; margin-bottom: 10px; font-size: 1.3rem; }
+    .card p { color: #b8a9d9; font-size: 0.95rem; line-height: 1.55; margin-bottom: 14px; }
+
+    .tag-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .tag {
+      font-size: 0.75rem; padding: 4px 10px; border-radius: 20px;
+      background: rgba(250, 204, 21, 0.1); color: #facc15;
+      border: 1px solid rgba(250, 204, 21, 0.3); font-weight: 600;
+    }
+
+    .ml-canvas {
+      width: 100%; height: 210px; background: #0b0520;
+      border-radius: 14px; margin-bottom: 16px;
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      box-shadow: inset 0 0 28px rgba(168, 85, 247, 0.12);
+    }
+
+    footer {
+      text-align: center; padding: 40px 20px; color: #9b8bbd;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      font-size: 0.95rem;
+    }
+    footer b { color: #facc15; }
+  </style>
+</head>
+<body>
+
+  <canvas id="bg"></canvas>
+  <div class="blob blob1"></div>
+  <div class="blob blob2"></div>
+  <div class="blob blob3"></div>
+
+  <!-- HERO SECTION -->
+  <header>
+    <div class="badge">BSE-23-05 • 7TH SEMESTER (EVENING)</div>
+    <h1>Shaista Bibi</h1>
+    <div class="typing-box">
+      <span id="typeText"></span><span class="cursor">&nbsp;</span>
+    </div>
+    <div class="hero-btns">
+      <a class="btn" href="#animations">✨ Unique AI Animations ↓</a>
+      <a class="btn violet" href="#courses">📚 Specialized Courses</a>
+      <a class="btn emerald" href="#experience">👮‍♀️ Traffic Police Internship</a>
+    </div>
+    <a href="#animations" class="scroll-down">▼</a>
+  </header>
+
+  <!-- TECH MARQUEE -->
+  <div class="marquee-wrap">
+    <div class="marquee">
+      <span><b>◆</b> Cryptocurrency & Cryptography</span>
+      <span><b>◆</b> Game Theory</span>
+      <span><b>◆</b> Foundations of ML</span>
+      <span><b>◆</b> Generative AI</span>
+      <span><b>◆</b> Optimization</span>
+      <span><b>◆</b> Diffusion Models</span>
+      <span><b>◆</b> Blockchain Security</span>
+      <span><b>◆</b> Nash Equilibrium</span>
+      <span><b>◆</b> Gradient Descent</span>
+      <span><b>◆</b> Smart Traffic Systems</span>
+      <span><b>◆</b> Cryptocurrency & Cryptography</span>
+      <span><b>◆</b> Game Theory</span>
+      <span><b>◆</b> Foundations of ML</span>
+      <span><b>◆</b> Generative AI</span>
+      <span><b>◆</b> Optimization</span>
+      <span><b>◆</b> Diffusion Models</span>
+      <span><b>◆</b> Blockchain Security</span>
+      <span><b>◆</b> Nash Equilibrium</span>
+      <span><b>◆</b> Gradient Descent</span>
+      <span><b>◆</b> Smart Traffic Systems</span>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <section class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-num" data-target="7">0</div>
+      <div class="stat-label">7th Semester (Evening)</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" data-target="5">0</div>
+      <div class="stat-label">Specialized AI & CS Courses</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" data-target="6">0</div>
+      <div class="stat-label">Custom Interactive Visuals</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" data-target="100">0</div>
+      <div class="stat-label">% Commitment & Discipline</div>
+    </div>
+  </section>
+
+  <!-- UNIQUE ANIMATIONS SECTION -->
+  <section class="section" id="animations">
+    <h2 class="section-title">✨ Interactive AI, Crypto & Optimization Visuals</h2>
+    <div class="grid">
+
+      <!-- 1. Generative AI Diffusion Vortex -->
+      <div class="card">
+        <canvas id="genaiCanvas" class="ml-canvas"></canvas>
+        <div>
+          <div class="tag-row"><span class="tag">Generative AI</span><span class="tag">Diffusion</span></div>
+          <h3>Generative Diffusion Vortex</h3>
+          <p>Latent noise particles swirling in a vortex and denoising into a glowing structured floral ring.</p>
+        </div>
+      </div>
+
+      <!-- 2. Blockchain & Cryptography -->
+      <div class="card">
+        <canvas id="cryptoCanvas" class="ml-canvas"></canvas>
+        <div>
+          <div class="tag-row"><span class="tag">Cryptography</span><span class="tag">Blockchain</span></div>
+          <h3>Blockchain & Cipher Chain</h3>
+          <p>Interlocking cryptographic blocks exchanging encrypted hash pulses with a spinning cipher core.</p>
+        </div>
+      </div>
+
+      <!-- 3. Game Theory Nash Equilibrium -->
+      <div class="card">
+        <canvas id="gameCanvas" class="ml-canvas"></canvas>
+        <div>
+          <div class="tag-row"><span class="tag">Game Theory</span><span class="tag">Strategy</span></div>
+          <h3>Nash Equilibrium Matrix</h3>
+          <p>Competing strategy vectors from Player A & B converging at a pulsing Nash Equilibrium point.</p>
+        </div>
+      </div>
+
+      <!-- 4. Optimization Contour -->
+      <div class="card">
+        <canvas id="optCanvas" class="ml-canvas"></canvas>
+        <div>
+          <div class="tag-row"><span class="tag">Optimization</span><span class="tag">Contour Map</span></div>
+          <h3>Topographic Gradient Descent</h3>
+          <p>Concentric contour lines with a glowing comet stepping along the steepest descent toward minimum.</p>
+        </div>
+      </div>
+
+      <!-- 5. Foundations of ML Perceptron Boundary -->
+      <div class="card">
+        <canvas id="mlBoundaryCanvas" class="ml-canvas"></canvas>
+        <div>
+          <div class="tag-row"><span class="tag">Foundations of ML</span><span class="tag">SVM / Perceptron</span></div>
+          <h3>Decision Boundary & Margin</h3>
+          <p>Rotating hyperplane separating two data classes with live margin lines and misclassification flips.</p>
+        </div>
+      </div>
+
+      <!-- 6. Smart Traffic AI Grid (Traffic Police Internship Tribute) -->
+      <div class="card">
+        <canvas id="trafficCanvas" class="ml-canvas"></canvas>
+        <div>
+          <div class="tag-row"><span class="tag">Smart City</span><span class="tag">Adaptive Flow</span></div>
+          <h3>AI Traffic Signal Flow</h3>
+          <p>Adaptive intersection control managing glowing traffic streams efficiently—inspired by Traffic Police operations.</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- COURSES SECTION -->
+  <section class="section" id="courses">
+    <h2 class="section-title">📚 Specialized Courses (7th Semester)</h2>
+    <div class="grid">
+      <div class="card">
+        <div>
+          <div class="tag-row"><span class="tag">Blockchain</span><span class="tag">Encryption</span></div>
+          <h3>Cryptocurrency & Cryptography</h3>
+          <p>Exploring cryptographic hashes, public/private key security, decentralized ledgers, and cryptocurrency systems.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div>
+          <div class="tag-row"><span class="tag">Strategic AI</span><span class="tag">Equilibrium</span></div>
+          <h3>Game Theory</h3>
+          <p>Mathematical modeling of strategic decision-making, zero-sum games, cooperative games, and Nash equilibrium.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div>
+          <div class="tag-row"><span class="tag">Core ML</span><span class="tag">Algorithms</span></div>
+          <h3>Foundations of Machine Learning</h3>
+          <p>Supervised and unsupervised learning, probability foundations, loss functions, and generalization theory.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div>
+          <div class="tag-row"><span class="tag">LLMs</span><span class="tag">Diffusion</span></div>
+          <h3>Generative AI</h3>
+          <p>Transformers, generative adversarial networks, diffusion processes, and modern prompt & application engineering.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div>
+          <div class="tag-row"><span class="tag">Convexity</span><span class="tag">Mathematical</span></div>
+          <h3>Optimization</h3>
+          <p>Convex and non-convex optimization, linear programming, Lagrangian multipliers, and iterative solvers.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTERNSHIP EXPERIENCE SECTION -->
+  <section class="section" id="experience">
+    <h2 class="section-title">👮‍♀️ Professional Experience & Internship</h2>
+    <div class="grid">
+      <div class="card" style="grid-column: 1 / -1;">
+        <div>
+          <div class="tag-row">
+            <span class="tag">Traffic Police</span>
+            <span class="tag">Public Service</span>
+            <span class="tag">Field Coordination</span>
+            <span class="tag">Operational Discipline</span>
+          </div>
+          <h3>Intern — Traffic Police</h3>
+          <p>
+            Completed a rigorous field internship with the Traffic Police, gaining practical experience in public coordination, traffic management, and operational discipline. Assisted officers in regulating traffic flow, maintaining structured records, and supporting public safety awareness with high responsibility and professionalism.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    © 2026 <b>Shaista Bibi</b> (BSE-23-05) • 7th Semester (Evening) • Cryptography, Game Theory, Generative AI & Optimization
+  </footer>
+
+  <script>
+    /* ==========================================
+       1. THREE.JS 3D CRYSTAL OCTAHEDRON + ORBIT RINGS
+    ========================================== */
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+    const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('bg'), alpha: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+    // Golden & Violet Starfield
+    const starGeo = new THREE.BufferGeometry();
+    const starCount = 2000;
+    const starPos = new Float32Array(starCount * 3);
+    for (let i = 0; i < starCount * 3; i++) starPos[i] = (Math.random() - 0.5) * 34;
+    starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+    const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xfacc15, size: 0.055, transparent: true, opacity: 0.8 }));
+    scene.add(stars);
+
+    // Central 3D Crystal Octahedron
+    const crystal = new THREE.Mesh(
+      new THREE.OctahedronGeometry(2.4, 0),
+      new THREE.MeshBasicMaterial({ color: 0xa855f7, wireframe: true, transparent: true, opacity: 0.22 })
+    );
+    scene.add(crystal);
+
+    // Orbiting Atomic Rings
+    const ring1 = new THREE.Mesh(
+      new THREE.TorusGeometry(4.0, 0.08, 16, 100),
+      new THREE.MeshBasicMaterial({ color: 0xfacc15, wireframe: true, transparent: true, opacity: 0.25 })
+    );
+    ring1.rotation.x = Math.PI / 2.5;
+    scene.add(ring1);
+
+    const ring2 = new THREE.Mesh(
+      new THREE.TorusGeometry(4.8, 0.06, 16, 100),
+      new THREE.MeshBasicMaterial({ color: 0x10b981, wireframe: true, transparent: true, opacity: 0.22 })
+    );
+    ring2.rotation.y = Math.PI / 2.5;
+    scene.add(ring2);
+
+    camera.position.z = 9.5;
+
+    let mouseX = 0, mouseY = 0;
+    window.addEventListener('mousemove', (e) => {
+      mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+      mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+    });
+    window.addEventListener('touchmove', (e) => {
+      if (e.touches[0]) {
+        mouseX = (e.touches[0].clientX / window.innerWidth - 0.5) * 2;
+        mouseY = (e.touches[0].clientY / window.innerHeight - 0.5) * 2;
+      }
+    }, { passive: true });
+
+    function animate3D() {
+      requestAnimationFrame(animate3D);
+      stars.rotation.y += 0.0006;
+      crystal.rotation.x += 0.004;
+      crystal.rotation.y += 0.005;
+      ring1.rotation.z += 0.004;
+      ring2.rotation.x += 0.005;
+      camera.position.x += (mouseX * 1.1 - camera.position.x) * 0.04;
+      camera.position.y += (-mouseY * 1.1 - camera.position.y) * 0.04;
+      camera.lookAt(scene.position);
+      renderer.render(scene, camera);
+    }
+    animate3D();
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    /* ==========================================
+       2. TYPING EFFECT
+    ========================================== */
+    const roles = [
+      "Shaista Bibi • BSE-23-05",
+      "7th Semester (Evening) Student",
+      "Generative AI & Foundations of ML",
+      "Crypto, Game Theory & Optimization",
+      "Traffic Police Intern Alumna"
+    ];
+    let roleIdx = 0, charIdx = 0, deleting = false;
+    const typeEl = document.getElementById('typeText');
+
+    function typeLoop() {
+      const current = roles[roleIdx];
+      if (!deleting) {
+        typeEl.textContent = current.slice(0, ++charIdx);
+        if (charIdx === current.length) {
+          deleting = true;
+          setTimeout(typeLoop, 1600);
+          return;
+        }
+      } else {
+        typeEl.textContent = current.slice(0, --charIdx);
+        if (charIdx === 0) {
+          deleting = false;
+          roleIdx = (roleIdx + 1) % roles.length;
+        }
+      }
+      setTimeout(typeLoop, deleting ? 42 : 82);
+    }
+    typeLoop();
+
+    /* ==========================================
+       3. SCROLL REVEAL + STATS COUNTER
+    ========================================== */
+    const card
